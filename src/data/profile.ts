@@ -109,7 +109,7 @@ export const profile: Profile = {
   header: {
     name: 'Rupali Bhatnagar',
     role: 'Senior Software Engineer · AI-assisted engineering',
-    location: 'India · open to relocation',
+    location: 'India · remote',
     email: 'rupalibhatnagar0509@gmail.com',
     links: [
       { label: 'Résumé (PDF)', href: '/Rupali_Bhatnagar_Resume.pdf' },
