@@ -1,0 +1,175 @@
+---
+import Base from '../layouts/Base.astro';
+import { profile as p } from '../data/profile';
+import type { Role, Bullet } from '../data/profile';
+
+const description = `${p.summary.paragraphs[0]}`;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+// Wrap the listed phrases in <strong>, copied from the README's emphasis.
+function parts(b: Bullet): { text: string; bold: boolean }[] {
+  let out = [{ text: b.text, bold: false }];
+  for (const s of b.strong ?? []) {
+    out = out.flatMap((seg) => {
+      if (seg.bold || !seg.text.includes(s)) return [seg];
+      const [pre, ...rest] = seg.text.split(s);
+      return [
+        { text: pre, bold: false },
+        { text: s, bold: true },
+        { text: rest.join(s), bold: false },
+      ];
+    });
+  }
+  return out.filter((x) => x.text);
+}
+---
+<Base title="Rupali Bhatnagar — Senior Software Engineer" description={description}>
+  <div class="page">
+    <header>
+      <h1>{p.header.name}</h1>
+      <p class="role">{p.header.role}</p>
+      <p class="meta">{p.header.location}</p>
+      <ul class="links" aria-label="Links">
+        {p.header.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        <li>Email: <a href={`mailto:${p.header.email}`}>{p.header.email}</a></li>
+      </ul>
+      <div class="summary">
+        {p.summary.paragraphs.map((t) => <p>{t}</p>)}
+      </div>
+      <dl class="snapshot">
+        <dt>Now</dt><dd>{p.snapshot.now}</dd>
+        <dt>Before</dt><dd>{p.snapshot.before}</dd>
+        <dt>Focus</dt><dd>{p.snapshot.focus}</dd>
+      </dl>
+    </header>
+
+    <main id="main">
+      <section aria-labelledby="selected-work">
+        <h2 id="selected-work">Selected work</h2>
+        <p class="meta" style="margin-top:-0.75rem;margin-bottom:1.5rem">2025 – present</p>
+        {p.selectedWork.map((w) => (
+          <article class="work">
+            <h3>
+              {w.url ? <a href={w.url}>{w.title}</a> : w.title}
+              {w.tagline && <span class="tagline"> — {w.tagline}</span>}
+            </h3>
+            {w.intro && <p>{w.intro}</p>}
+            {w.bullets.length > 0 && (
+              <ul>
+                {w.bullets.map((b) => (
+                  <li>{parts(b).map((s) => (s.bold ? <strong>{s.text}</strong> : s.text))}</li>
+                ))}
+              </ul>
+            )}
+            <p class="sub">{w.meta.map((m, i) => <span class={i > 0 ? 'dot' : ''}>{m}</span>)}</p>
+          </article>
+        ))}
+
+        <div class="inline-block">
+          <p><strong>Currently completing</strong> — {p.currentlyCompleting}</p>
+          <p><strong>Also built</strong> — {p.alsoBuilt}</p>
+          <p class="sub">{p.clientNote}</p>
+        </div>
+
+        <div class="inline-block">
+          <h3>How I work with AI agents</h3>
+          <ul class="principles">
+            {p.howIWork.map((h) => <li><strong>{h.lead}</strong> {h.body}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="experience">
+        <h2 id="experience">Experience</h2>
+        {p.experience.map((r: Role) => (
+          <article class="job">
+            <div class="job-head">
+              <h3>{r.company} — {r.title}</h3>
+              <span class="dates">{r.dates}</span>
+            </div>
+            <p class="sub">{r.place}</p>
+            {r.intro && <p>{r.intro}</p>}
+            {r.bullets.length > 0 && (
+              <ul>
+                {r.bullets.map((b) => (
+                  <li>
+                    {b.label && <strong>{b.href ? <a href={b.href}>{b.label}</a> : b.label}</strong>}
+                    {b.label ? ' — ' : ''}{b.text}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+        <details>
+          <summary>{p.earlierRolesSummary}</summary>
+          {p.earlierRoles.map((r: Role) => (
+            <article class="job">
+              <div class="job-head">
+                <h3>{r.company} — {r.title}</h3>
+                <span class="dates">{r.dates}</span>
+              </div>
+              <p class="sub">{r.place}{r.note ? ` · ${r.note}` : ''}</p>
+              <ul>
+                {r.bullets.map((b) => (
+                  <li>
+                    {b.label && <strong>{b.label}</strong>}
+                    {b.label ? ' — ' : ''}{b.text}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </details>
+      </section>
+
+      <section aria-labelledby="earlier-projects">
+        <h2 id="earlier-projects">Earlier projects</h2>
+        <ul class="projects">
+          {p.earlierProjects.map((e) => (
+            <li>
+              <strong>{e.href ? <a href={e.href}>{e.name}</a> : e.name}</strong> — {e.text}
+              <p class="sub">{e.stack}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="skills">
+        <h2 id="skills">Skills</h2>
+        <dl class="skills">
+          {p.skills.map((s) => (<><dt id={slug(s.group)}>{s.group}</dt><dd>{s.items}</dd></>))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="education">
+        <h2 id="education">Education</h2>
+        <ul class="edu">
+          {p.education.map((d) => (
+            <li>
+              <strong>{d.degree}</strong>
+              <p class="sub">{d.institution} · {d.grade} · {d.years}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="certs">
+        <h2 id="certs">Certifications &amp; awards</h2>
+        <p><strong>{p.certifications.ai.lead}</strong> — <strong>Anthropic:</strong> {p.certifications.ai.anthropic} <strong>Google:</strong> {p.certifications.ai.google}</p>
+        <ul>
+          {p.certifications.awards.map((a) => <li>{a}</li>)}
+        </ul>
+        <details>
+          <summary>Earlier certifications</summary>
+          <p>{p.certifications.earlier}</p>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <p><strong>{p.footer}</strong> — remote or on-site.</p>
+      <p>Email: <a href={`mailto:${p.header.email}`}>{p.header.email}</a> · <a href="https://www.linkedin.com/in/rupali-bhatnagar-b4864957/">LinkedIn</a></p>
+    </footer>
+  </div>
+</Base>

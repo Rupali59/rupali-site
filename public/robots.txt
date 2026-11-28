@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rupali-bhatnagar.pages.dev/sitemap-index.xml
